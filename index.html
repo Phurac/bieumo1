@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc Nghiệm Mô Học: Biểu Mô (50 Câu)</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* CSS Variables */
+        :root {
+            --primary-color: #2c3e50; /* Xanh đen chủ đạo */
+            --secondary-color: #e67e22; /* Cam cho điểm nhấn */
+            --success-color: #27ae60; /* Xanh lá */
+            --danger-color: #c0392b; /* Đỏ */
+            --neutral-bg: #ecf0f1; /* Nền xám nhạt */
+            --card-bg: #ffffff;
+            --shadow: 0 4px 12px rgba(0,0,0,0.15);
+            --border-radius: 12px;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--neutral-bg);
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+            transition: background-color 0.3s;
+        }
+
+        .app-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            gap: 30px;
+        }
+
+        /* --- Main Quiz Area --- */
+        .quiz-content {
+            flex: 3;
+            background-color: var(--card-bg);
+            padding: 40px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+        }
+
+        h1 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 10px;
+            border-bottom: 4px solid var(--secondary-color);
+            padding-bottom: 15px;
+            font-size: 2.2em;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 40px;
+            font-style: italic;
+        }
+
+        /* --- Result Area --- */
+        #result-area {
+            background: linear-gradient(135deg, #e0f7fa 0%, #e8f5e9 100%);
+            padding: 25px;
+            border-radius: var(--border-radius);
+            margin-bottom: 40px;
+            text-align: center;
+            border: 2px solid var(--success-color);
+            display: none; /* Ẩn mặc định */
+            box-shadow: 0 4px 10px rgba(39, 174, 96, 0.2);
+            animation: slideDown 0.6s ease-out;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .score-display {
+            font-size: 3em;
+            font-weight: 800;
+            color: var(--primary-color);
+            margin: 15px 0;
+        }
+
+        .score-bar-container {
+            height: 25px;
+            background-color: #bdc3c7;
+            border-radius: 12px;
+            margin: 15px 25%;
+            overflow: hidden;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.2);
+        }
+
+        .score-bar {
+            height: 100%;
+            background-color: var(--success-color);
+            width: 0%;
+            transition: width 1s ease-in-out, background-color 0.5s;
+        }
+
+        /* --- Question List --- */
+        .question-item {
+            margin-bottom: 35px;
+            padding: 25px;
+            border: 1px solid #dcdde1;
+            border-radius: var(--border-radius);
+            background-color: #fdfdfd;
+            transition: all 0.3s;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+        
+        .question-item:hover {
+            border-color: #b2bec3;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .q-text {
+            font-size: 1.25em;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+
+        .options-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .option-btn {
+            padding: 15px 20px;
+            border: 2px solid #ecf0f1;
+            border-radius: 10px;
+            background-color: white;
+            cursor: pointer;
+            text-align: left;
+            font-size: 1.05em;
+            transition: all 0.2s;
+            color: #34495e;
+            display: flex;
+            align-items: center;
+        }
+
+        .option-btn:hover:not(.disabled) {
+            border-color: var(--primary-color);
+            background-color: #f4f6f7;
+            transform: translateY(-2px);
+        }
+
+        .option-btn .letter {
+            font-weight: bold;
+            margin-right: 15px;
+            width: 30px;
+            height: 30px;
+            background-color: #bdc3c7;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1em;
+            flex-shrink: 0; /* Ngăn chặn co lại */
+        }
+
+        /* States */
+        .option-btn.selected {
+            border-color: var(--primary-color);
+            background-color: #eaf2f8;
+            box-shadow: 0 0 0 3px rgba(44, 62, 80, 0.2);
+        }
+        .option-btn.selected .letter {
+            background-color: var(--primary-color);
+        }
+
+        .option-btn.correct {
+            border-color: var(--success-color) !important;
+            background-color: #d5f5e3 !important;
+            color: #186a3b;
+            font-weight: 600;
+        }
+        .option-btn.correct .letter {
+            background-color: var(--success-color) !important;
+        }
+
+        .option-btn.incorrect {
+            border-color: var(--danger-color) !important;
+            background-color: #fadbd8 !important;
+            color: #78281f;
+        }
+        .option-btn.incorrect .letter {
+            background-color: var(--danger-color) !important;
+        }
+
+        .option-btn.disabled {
+            cursor: not-allowed;
+            opacity: 0.9;
+        }
+
+        /* --- Explanation --- */
+        .explanation {
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #fcf3cf;
+            border-left: 6px solid var(--secondary-color);
+            border-radius: 8px;
+            font-size: 1em;
+            line-height: 1.5;
+            display: none; /* Ẩn mặc định */
+            color: #6d4200;
+        }
+        .explanation strong {
+            color: var(--secondary-color);
+        }
+
+        .toggle-exp-btn {
+            background: none;
+            border: none;
+            color: var(--secondary-color);
+            cursor: pointer;
+            font-weight: 700;
+            margin-top: 15px;
+            padding: 8px 0;
+            display: block;
+            transition: color 0.2s;
+        }
+        
+        .toggle-exp-btn:hover {
+            color: #d35400;
+            text-decoration: underline;
+        }
+        .toggle-exp-btn i {
+            margin-right: 8px;
+        }
+
+        /* --- Sidebar Navigation --- */
+        .sidebar {
+            flex: 1;
+            min-width: 250px;
+            background-color: var(--card-bg);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+        .sidebar h3 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        .nav-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+            max-height: 450px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .nav-item {
+            width: 100%;
+            aspect-ratio: 1;
+            background-color: #bdc3c7;
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            color: white;
+            text-decoration: none;
+            transition: transform 0.1s, background-color 0.3s;
+        }
+
+        .nav-item:hover {
+            background-color: #95a5a6;
+            transform: scale(1.05);
+        }
+        
+        .nav-item.answered { background-color: #3498db; }
+        .nav-item.correct { background-color: var(--success-color); }
+        .nav-item.incorrect { background-color: var(--danger-color); }
+
+        .action-btn {
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.15em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.1s;
+            color: white;
+            margin-top: 15px;
+            box-shadow: 0 4px #1f2a36;
+        }
+        .action-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px #1f2a36;
+        }
+
+        #submit-btn { background-color: var(--primary-color); }
+        #submit-btn:hover { background-color: #34495e; }
+        #submit-btn:active { box-shadow: 0 4px #1f2a36; }
+
+        #reset-btn { background-color: var(--secondary-color); display: none; }
+        #reset-btn:hover { background-color: #d35400; }
+        #reset-btn:active { box-shadow: 0 4px #a04000; }
+        
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .app-container { gap: 20px; }
+            .quiz-content { padding: 30px; }
+            .sidebar { min-width: 200px; }
+            .nav-grid { grid-template-columns: repeat(4, 1fr); }
+        }
+        @media (max-width: 768px) {
+            .app-container { flex-direction: column; padding: 10px; }
+            .quiz-content { padding: 20px; order: 2; }
+            .sidebar { position: static; width: 100%; order: 1; margin-bottom: 20px; }
+            .nav-grid { grid-template-columns: repeat(10, 1fr); max-height: 200px; }
+            .score-bar-container { margin: 15px 10%; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="quiz-content">
+        <h1>TRẮC NGHIỆM MÔ HỌC: BIỂU MÔ</h1>
+        <p class="subtitle"><i class="fas fa-book-medical"></i> 50 Câu hỏi chi tiết dựa trên tài liệu **HANDOW _ BIỂU MÔ**</p>
+
+        <div id="result-area">
+            <h2><i class="fas fa-trophy"></i> KẾT QUẢ CỦA BẠN</h2>
+            <div class="score-display" id="score-text">0/50</div>
+            <div class="score-bar-container">
+                <div class="score-bar" id="score-bar"></div>
+            </div>
+            <p id="score-message" style="font-size: 1.1em; font-weight: 600; color: var(--primary-color);"></p>
+        </div>
+
+        <div id="questions-container">
+            </div>
+    </div>
+
+    <div class="sidebar">
+        <h3 style="text-align: center;"><i class="fas fa-list-ol"></i> Danh sách câu hỏi</h3>
+        <div class="nav-grid" id="nav-grid">
+            </div>
+        <button id="submit-btn" class="action-btn" onclick="submitQuiz()">
+            <i class="fas fa-paper-plane"></i> NỘP BÀI
+        </button>
+        <button id="reset-btn" class="action-btn" onclick="resetQuiz()">
+            <i class="fas fa-redo"></i> LÀM LẠI BÀI
+        </button>
+    </div>
+</div>
+
+<script>
+    // Dữ liệu 50 câu hỏi từ tài liệu
+    const quizData = [
+        // 1. Đại cương & Nguồn gốc (Câu 1-5)
+        {
+            q: "Biểu mô có nguồn gốc từ lá phôi nào?",
+            a: ["Chỉ từ ngoại bì", "Chỉ từ nội bì", "Chỉ từ trung bì", "Từ cả 3 lá phôi: ngoại bì, nội bì và trung bì"],
+            correct: 3,
+            desc: "Biểu mô có nguồn gốc từ cả 3 lá phôi: Ngoại bì (biểu bì da), Nội bì (biểu mô hô hấp, tiêu hóa), Trung bì (nội mô mạch máu, thanh mạc)."
+        },
+        {
+            q: "Biểu bì da và biểu mô giác mạc có nguồn gốc từ đâu?",
+            a: ["Ngoại bì bề mặt", "Nội bì", "Trung bì", "Mào thần kinh"],
+            correct: 0,
+            desc: "Ngoại bì bề mặt là nguồn gốc của biểu bì da, giác mạc, biểu mô khoang mũi, miệng."
+        },
+        {
+            q: "Lớp nội mô (endothelium) lót mặt trong các mạch máu có nguồn gốc từ đâu?",
+            a: ["Ngoại bì", "Nội bì", "Trung bì", "Ngoại bì thần kinh"],
+            correct: 2,
+            desc: "Trung bì là nguồn gốc của lớp nội mô lót mặt trong các mạch máu, mạch bạch huyết và thanh mạc (màng bụng, màng phổi)."
+        },
+        {
+            q: "Đặc điểm cấu tạo chính của biểu mô là gì?",
+            a: ["Các tế bào nằm xa nhau, nhiều chất gian bào", "Các tế bào nằm sát nhau, rất ít chất gian bào", "Chứa nhiều mạch máu nuôi dưỡng, dễ tái tạo", "Luôn có lông chuyển trên bề mặt, có mạch máu"],
+            correct: 1,
+            desc: "Biểu mô được tạo bởi những tế bào hình đa diện nằm sát nhau và gắn kết chặt chẽ, chất gian bào rất ít (đặc điểm này phân biệt với mô liên kết)."
+        },
+        {
+            q: "Biểu mô KHÔNG đảm nhiệm chức năng nào sau đây?",
+            a: ["Bảo vệ và che phủ", "Hấp thu và bài xuất", "Dẫn truyền xung động thần kinh vận động", "Chế tiết và thu nhận cảm giác"],
+            correct: 2,
+            desc: "Dẫn truyền xung động thần kinh vận động là chức năng của mô thần kinh. Biểu mô có chức năng bảo vệ, hấp thu, chế tiết, vận chuyển và thu nhận cảm giác (thông qua tận cùng thần kinh)."
+        },
+        // 2. Tính chất & Cấu trúc (Câu 6-15)
+        {
+            q: "Biểu mô được nuôi dưỡng chủ yếu bằng cơ chế nào?",
+            a: ["Trực tiếp từ các mạch máu trong biểu mô", "Thẩm thấu từ dịch bạch huyết", "Khuếch tán từ mô liên kết qua màng đáy", "Từ các tế bào thần kinh xen kẽ"],
+            correct: 2,
+            desc: "Biểu mô là mô không có mạch máu (vô mạch). Nó được nuôi dưỡng nhờ các chất khuếch tán từ mô liên kết bên dưới, đi qua màng đáy."
+        },
+        {
+            q: "Cấu trúc nào sau đây ngăn cách biểu mô với mô liên kết bên dưới?",
+            a: ["Dải bịt", "Vòng dính", "Màng đáy", "Thể liên kết"],
+            correct: 2,
+            desc: "Màng đáy là một màng mỏng, liên tục, dán chặt vào cực đáy của biểu mô, đóng vai trò ngăn cách và hỗ trợ dinh dưỡng cho biểu mô."
+        },
+        {
+            q: "Cấu trúc liên kết nào có dạng 'mối hàn' từng điểm (macula adherens) giữa hai tế bào?",
+            a: ["Dải bịt (Zonula occludens)", "Vòng dính (Zonula adherens)", "Thể liên kết (Desmosomes)", "Liên kết khe (Gap junction)"],
+            correct: 2,
+            desc: "Thể liên kết (Desmosomes) là cấu trúc liên kết dạng điểm, giống như những 'mối hàn' giữa hai màng bào tương, giúp tế bào chịu lực căng."
+        },
+        {
+            q: "Liên kết khe (Gap junction) có chức năng chính là gì?",
+            a: ["Ngăn chặn sự đi lại của các chất qua khoảng gian bào", "Giúp tế bào chịu lực cơ học", "Truyền thông tin, ion, và các phân tử nhỏ giữa các tế bào", "Tăng diện tích bề mặt hấp thu"],
+            correct: 2,
+            desc: "Liên kết khe có các đơn vị kết nối hình ống (connexons), cho phép truyền thông tin, ion, và các phân tử nhỏ, giúp đồng bộ hóa hoạt động của các tế bào."
+        },
+        {
+            q: "Cấu trúc nào nằm ở cực ngọn, lấp kín phần ngọn khoảng gian bào, ngăn không cho các chất đi qua (chức năng rào cản)?",
+            a: ["Thể liên kết", "Dải bịt (Zonula occludens)", "Vòng dính", "Thể bán liên kết"],
+            correct: 1,
+            desc: "Dải bịt (Tight junction) nằm ngay sát mặt tự do, lấp kín khoảng gian bào, tạo thành một hàng rào chống lại sự lưu thông chất giữa lòng ống và khoảng gian bào (rào cản máu-não, rào cản ruột)."
+        },
+        {
+            q: "Vi nhung mao (Microvilli) phát triển mạnh ở những tế bào có chức năng gì và tạo thành hình ảnh gì?",
+            a: ["Co rút, tạo thành mê đạo đáy", "Vận chuyển, tạo thành lông chuyển", "Hấp thu mạnh, tạo thành mâm khía", "Chế tiết, tạo thành dải bịt"],
+            correct: 2,
+            desc: "Vi nhung mao là các nếp lồi bào tương nhỏ, làm tăng diện tích bề mặt hấp thu. Ở ruột non, chúng dày đặc tạo thành 'mâm khía'."
+        },
+        {
+            q: "Lông chuyển (Cilia) khác Vi nhung mao ở điểm nào?",
+            a: ["Ngắn hơn và không có khả năng cử động", "Dài hơn, có cấu trúc ống siêu vi (9+2), có khả năng lay động", "Chỉ có ở biểu mô lát đơn", "Chỉ có chức năng hấp thu"],
+            correct: 1,
+            desc: "Lông chuyển dài hơn, có khả năng lay động nhờ hệ thống ống siêu vi (9 cặp đôi ngoại vi + 2 ống trung tâm) và cơ chế tiêu tốn ATP."
+        },
+        {
+            q: "Cấu trúc 'Mê đạo đáy' (Basal labyrinth) là gì và có vai trò gì?",
+            a: ["Là các nếp gấp màng bào tương ở cực đáy, giúp tăng diện tích trao đổi chất", "Là một loại thể liên kết đặc biệt, giúp cố định tế bào", "Là phần chế tiết của tế bào tuyến", "Là nơi chứa nhân tế bào"],
+            correct: 0,
+            desc: "Mê đạo đáy là các nếp gấp của màng bào tương ở cực đáy, giúp tăng diện tích màng để trao đổi nước và ion, thường gặp ở các tế bào tái hấp thu mạnh (ống lượn gần thận)."
+        },
+        {
+            q: "Thể bán liên kết (Hemidesmosomes) có vai trò gì?",
+            a: ["Liên kết hai tế bào biểu mô cạnh nhau", "Liên kết các sợi cơ trơn trong biểu mô", "Cố định tế bào biểu mô vào màng đáy", "Cố định màng đáy vào mô liên kết"],
+            correct: 2,
+            desc: "Thể bán liên kết (Hemidesmosomes) là cấu trúc liên kết một nửa (bán), giúp cố định tế bào biểu mô vào màng đáy."
+        },
+        {
+            q: "Lông bất động (Stereocilia) thực chất là gì và tìm thấy ở đâu?",
+            a: ["Lông chuyển đã ngừng hoạt động, ở khí quản", "Các vi nhung mao cực dài, ở mào tinh và ống tai", "Các tơ cơ, ở tuyến mồ hôi", "Cấu trúc thần kinh, ở da"],
+            correct: 1,
+            desc: "Lông bất động thực chất là các vi nhung mao cực dài, không cử động, tìm thấy ở biểu mô ống mào tinh và các tế bào cảm giác thính giác."
+        },
+        // 3. Biểu mô phủ (Câu 16-30)
+        {
+            q: "Biểu mô lát đơn (Simple squamous epithelium) thường được gọi là Nội mô (Endothelium) khi nó lót ở đâu?",
+            a: ["Bao Bowman của thận", "Bề mặt của buồng trứng", "Mặt trong của các mạch máu", "Ống lượn gần của thận"],
+            correct: 2,
+            desc: "Biểu mô lát đơn lót mặt trong mạch máu và mạch bạch huyết được gọi là Nội mô (Endothelium). Nếu lót màng thanh mạc, nó được gọi là Trung biểu mô (Mesothelium)."
+        },
+        {
+            q: "Biểu mô lát đơn còn được gọi là 'biểu mô trượt' vì:",
+            a: ["Nó có khả năng co giãn khi cơ quan thay đổi kích thước", "Bề mặt nhẵn bóng giúp các tạng chuyển động không ma sát", "Các tế bào thường xuyên bong tróc và di chuyển", "Nó là loại biểu mô mỏng nhất"],
+            correct: 1,
+            desc: "Mặt của biểu mô lát đơn ướt, nhẵn, bóng, cho phép các tạng chuyển động dễ dàng, không bị cọ xát mạnh, nên gọi là biểu mô trượt."
+        },
+        {
+            q: "Biểu mô vuông đơn (Simple cuboidal epithelium) có thể gặp ở đâu?",
+            a: ["Biểu bì da", "Biểu mô lợp mặt tự do của buồng trứng, sắc tố võng mạc", "Niêm mạc ruột non", "Niêm mạc thực quản"],
+            correct: 1,
+            desc: "Biểu mô vuông đơn gặp ở mặt tự do buồng trứng, bao nhân mắt, biểu mô sắc tố võng mạc, và một số ống bài xuất nhỏ."
+        },
+        {
+            q: "Biểu mô trụ đơn (Simple columnar epithelium) lót ở vị trí nào sau đây, đặc biệt nơi có chức năng hấp thu mạnh?",
+            a: ["Mặt trong mạch máu", "Mặt trong ống tiêu hóa (dạ dày, ruột)", "Bề mặt da", "Niệu đạo"],
+            correct: 1,
+            desc: "Biểu mô trụ đơn lót mặt trong ống tiêu hóa (từ tâm vị đến trực tràng), nơi có chức năng chế tiết và hấp thu. Tế bào thường có vi nhung mao."
+        },
+        {
+            q: "Đặc điểm nhận dạng của nhân tế bào trong biểu mô trụ đơn là gì?",
+            a: ["Hình dẹt, nằm sát màng đáy", "Hình tròn, nằm chính giữa tế bào", "Hình trứng, nằm lệch về phía cực đáy", "Hình vuông, nằm xen kẽ nhau"],
+            correct: 2,
+            desc: "Tế bào trụ có chiều cao lớn hơn chiều ngang, nhân thường hình trứng và nằm lệch về phía cực đáy."
+        },
+        {
+            q: "Biểu mô trụ giả tầng có lông chuyển là đặc trưng của cơ quan nào?",
+            a: ["Niêm mạc ruột non", "Đường dẫn khí bộ máy hô hấp (khí quản, phế quản)", "Mặt trong bàng quang", "Ống lượn xa của thận"],
+            correct: 1,
+            desc: "Biểu mô trụ giả tầng có lông chuyển lót phần lớn đường dẫn khí, lông chuyển giúp quét chất nhầy và bụi bẩn ra ngoài."
+        },
+        {
+            q: "Biểu mô lát tầng sừng hóa (Stratified squamous keratinized) được tìm thấy ở đâu?",
+            a: ["Niêm mạc miệng", "Biểu bì da", "Niêm mạc thực quản", "Giác mạc"],
+            correct: 1,
+            desc: "Biểu mô lát tầng sừng hóa tạo nên lớp biểu bì da, có lớp sừng dày giúp bảo vệ cơ học và chống mất nước."
+        },
+        {
+            q: "Lớp tế bào nào của biểu mô lát tầng sừng hóa có khả năng sinh sản để đổi mới biểu mô?",
+            a: ["Lớp sừng", "Lớp bóng", "Lớp hạt", "Lớp đáy (Lớp sinh sản)"],
+            correct: 3,
+            desc: "Lớp đáy (lớp sinh sản) chứa các tế bào có khả năng phân chia (gián phân) để tạo ra các lớp tế bào mới đẩy dần lên trên."
+        },
+        {
+            q: "Biểu mô lát tầng KHÔNG sừng hóa lót ở đâu?",
+            a: ["Da tay, da chân", "Khoang miệng, thực quản, âm đạo", "Khí quản", "Ruột non"],
+            correct: 1,
+            desc: "Biểu mô lát tầng không sừng hóa lót các khoang tự nhiên cần chịu sự cọ xát nhưng vẫn phải giữ ẩm như miệng, thực quản, âm đạo."
+        },
+        {
+            q: "Biểu mô vuông tầng (Stratified cuboidal epithelium) và Trụ tầng (Stratified columnar epithelium) thường gặp chủ yếu ở đâu?",
+            a: ["Các ống bài xuất lớn của tuyến", "Bao Bowman của thận", "Niêm mạc ruột non", "Bề mặt da"],
+            correct: 0,
+            desc: "Biểu mô vuông tầng và trụ tầng là các loại biểu mô tầng ít gặp, chủ yếu lót các ống bài xuất lớn (tuyến mồ hôi, tuyến nước bọt), hay màng tiếp hợp mi mắt."
+        },
+        {
+            q: "Biểu mô chuyển tiếp (Transitional epithelium) còn gọi là biểu mô niệu, đặc trưng cho cơ quan nào?",
+            a: ["Dạ dày", "Phổi", "Hệ thống đường dẫn niệu (bàng quang, niệu quản)", "Tử cung"],
+            correct: 2,
+            desc: "Biểu mô chuyển tiếp lót đường dẫn niệu, có khả năng co giãn lớn nhờ hình dáng tế bào lớp bề mặt thay đổi theo độ căng của cơ quan."
+        },
+        {
+            q: "Trong biểu mô chuyển tiếp, khi bàng quang RỖNG (co), các tế bào lớp bề mặt có hình dáng gì?",
+            a: ["Dẹt lại", "Hình cầu to (dạng vợt)", "Hình trụ cao", "Hình sao"],
+            correct: 1,
+            desc: "Khi bàng quang rỗng (co), các tế bào bề mặt có hình dạng đa diện lớn hoặc hình cầu/vợt. Khi căng, chúng sẽ dẹt lại."
+        },
+        {
+            q: "Tế bào hình đài tiết nhầy (Goblet cell) là một ví dụ của loại tuyến nào?",
+            a: ["Tuyến ngoại tiết đơn bào", "Tuyến nội tiết đơn bào", "Tuyến ngoại tiết đa bào", "Tuyến nội tiết kiểu túi"],
+            correct: 0,
+            desc: "Tế bào hình đài là tuyến ngoại tiết chỉ gồm một tế bào, tiết chất nhầy ra bề mặt."
+        },
+        {
+            q: "Biểu mô nào sau đây được cấu tạo bởi nhiều hàng tế bào nhưng chỉ có hàng đáy tiếp xúc với màng đáy?",
+            a: ["Biểu mô lát tầng", "Biểu mô vuông đơn", "Biểu mô trụ đơn", "Biểu mô trụ giả tầng"],
+            correct: 3,
+            desc: "Biểu mô trụ giả tầng có vẻ như nhiều tầng nhân, nhưng tất cả các tế bào đều dựa trên màng đáy, chỉ khác nhau về chiều cao."
+        },
+        {
+            q: "Biểu mô lát tầng sừng hóa có bao nhiêu lớp tế bào chính?",
+            a: ["2 (đáy và bề mặt)", "3 (đáy, trung gian, bề mặt)", "4-5 (đáy, gai, hạt, bóng, sừng)", "Chỉ 1 lớp"],
+            correct: 2,
+            desc: "Biểu bì da (lát tầng sừng hóa) có 5 lớp rõ rệt: Đáy, Gai, Hạt, Bóng (chỉ ở da dày), Sừng."
+        },
+        // 4. Biểu mô tuyến (Câu 31-45)
+        {
+            q: "Tuyến nội tiết (Endocrine gland) khác tuyến ngoại tiết (Exocrine gland) ở điểm nào?",
+            a: ["Sản phẩm là chất nhầy vs. chất lỏng", "Sản phẩm được đưa vào máu vs. ra mặt ngoài cơ thể", "Có ống bài xuất vs. không có ống bài xuất", "Hoạt động theo kiểu toàn hủy vs. nguyên vẹn"],
+            correct: 1,
+            desc: "Tuyến nội tiết (ví dụ: tuyến giáp) đưa sản phẩm (hormon) thẳng vào máu. Tuyến ngoại tiết (ví dụ: tuyến mồ hôi) đưa sản phẩm ra mặt ngoài hoặc khoang rỗng, thường có ống bài xuất."
+        },
+        {
+            q: "Căn cứ vào hình dáng phần chế tiết, tuyến ngoại tiết được chia thành những loại nào?",
+            a: ["Tuyến đơn bào và đa bào", "Tuyến ống, tuyến túi (nang) và tuyến ống-túi", "Tuyến nhầy và tuyến nước", "Tuyến toàn hủy và nguyên vẹn"],
+            correct: 1,
+            desc: "Về mặt hình thái, phần chế tiết có thể là hình ống (ống tuyến mồ hôi), hình túi/nang (tuyến sữa) hoặc hỗn hợp (tuyến dưới hàm)."
+        },
+        {
+            q: "Tuyến bã nhờn ở da chế tiết theo kiểu nào?",
+            a: ["Nguyên vẹn (Merocrine)", "Toàn hủy (Holocrine)", "Bán hủy (Apocrine)", "Thẩm thấu"],
+            correct: 1,
+            desc: "Tuyến bã hoạt động theo kiểu toàn hủy: toàn bộ tế bào bị phá hủy và trở thành sản phẩm chế tiết (bã nhờn) bị đẩy ra ngoài."
+        },
+        {
+            q: "Đa số các tuyến ngoại tiết ở người (như tụy ngoại tiết, nước bọt) chế tiết theo kiểu nào, trong đó tế bào tồn tại nguyên vẹn?",
+            a: ["Kiểu nguyên vẹn (Merocrine)", "Kiểu toàn hủy", "Kiểu bán hủy", "Kiểu nhập bào"],
+            correct: 0,
+            desc: "Kiểu nguyên vẹn: tế bào vẫn tồn tại nguyên vẹn sau khi chế tiết, chỉ sản phẩm được phóng thích ra ngoài (thường bằng xuất bào)."
+        },
+        {
+            q: "Tuyến sữa chế tiết mỡ sữa theo kiểu nào?",
+            a: ["Nguyên vẹn (Merocrine)", "Toàn hủy (Holocrine)", "Bán hủy (Apocrine)", "Xuất bào"],
+            correct: 2,
+            desc: "Tuyến sữa chế tiết mỡ sữa theo kiểu bán hủy: một phần bào tương cực ngọn chứa mỡ sữa bị mất đi cùng với sản phẩm."
+        },
+        {
+            q: "Tuyến Lieberkuhn ở ruột non là ví dụ của loại tuyến nào?",
+            a: ["Tuyến ống đơn thẳng", "Tuyến ống đơn cong", "Tuyến túi kiểu chùm nho", "Tuyến ống chia nhánh"],
+            correct: 0,
+            desc: "Tuyến Lieberkuhn là tuyến ống đơn thẳng điển hình nằm ở đáy các nhung mao ruột."
+        },
+        {
+            q: "Tuyến nước bọt và tụy ngoại tiết thuộc loại hình thái nào?",
+            a: ["Tuyến ống đơn", "Tuyến túi (nang) kiểu chùm nho phức tạp", "Tuyến ống chia nhánh", "Tuyến tản mát"],
+            correct: 1,
+            desc: "Đây là các tuyến đa bào phức tạp, phần chế tiết là các túi (nang) nhỏ như chùm nho, mở vào hệ thống ống bài xuất."
+        },
+        {
+            q: "Tuyến môn vị và tuyến tâm vị ở dạ dày thuộc loại nào?",
+            a: ["Tuyến ống chia nhánh thẳng", "Tuyến ống chia nhánh cong", "Tuyến túi", "Tuyến lưới"],
+            correct: 1,
+            desc: "Tuyến tâm vị và môn vị là tuyến ống chia nhánh cong."
+        },
+        {
+            q: "Tuyến nội tiết phổ biến nhất có cấu trúc các dây tế bào nối với nhau, xen kẽ mao mạch máu là kiểu gì?",
+            a: ["Kiểu lưới", "Kiểu túi", "Kiểu tản mát", "Kiểu ống"],
+            correct: 0,
+            desc: "Đa số tuyến nội tiết (tuyến yên, tuyến thượng thận, tụy nội tiết) có cấu tạo kiểu lưới."
+        },
+        {
+            q: "Tuyến giáp trạng là tuyến nội tiết có cấu tạo kiểu gì?",
+            a: ["Kiểu lưới", "Kiểu túi (nang)", "Kiểu tản mát", "Kiểu ống"],
+            correct: 1,
+            desc: "Tuyến giáp là tuyến nội tiết kiểu túi, các tế bào tạo thành nang chứa chất keo."
+        },
+        {
+            q: "Tế bào nội tiết ở ruột (tế bào ưa bạc) được phân loại là tuyến nội tiết nào?",
+            a: ["Tuyến nội tiết kiểu lưới", "Tuyến nội tiết kiểu túi", "Tuyến nội tiết đơn bào (tản mát)", "Tuyến ngoại tiết đơn bào"],
+            correct: 2,
+            desc: "Tế bào ưa bạc nằm đơn lẻ trong biểu mô phủ ruột, tiết hormon vào mao mạch gần đó, là ví dụ của tuyến nội tiết đơn bào (tản mát)."
+        },
+        {
+            q: "Tuyến ống chia nhánh thẳng điển hình là loại nào sau đây?",
+            a: ["Tuyến mồ hôi", "Tuyến đáy vị dạ dày", "Tuyến bã", "Tuyến tụy"],
+            correct: 1,
+            desc: "Tuyến đáy vị dạ dày là tuyến ống chia nhánh thẳng."
+        },
+        {
+            q: "Phần chế tiết của tuyến ngoại tiết là phần nào?",
+            a: ["Ống bài xuất", "Đoạn cuối của tuyến nơi tế bào tạo ra sản phẩm", "Tế bào cơ-biểu mô", "Màng đáy"],
+            correct: 1,
+            desc: "Phần chế tiết là nơi các tế bào chuyên biệt tổng hợp và tiết ra sản phẩm. Phần còn lại là ống bài xuất."
+        },
+        {
+            q: "Tuyến nào sau đây có chức năng hỗn hợp (vừa nội tiết, vừa ngoại tiết)?",
+            a: ["Tuyến giáp", "Tuyến tùng", "Tuyến yên", "Tuyến tụy"],
+            correct: 3,
+            desc: "Tuyến tụy ngoại tiết (tiết enzyme tiêu hóa) và tụy nội tiết (đảo Langerhans, tiết insulin, glucagon)."
+        },
+        {
+            q: "Tuyến nào sau đây là tuyến ống đơn cong?",
+            a: ["Tuyến dạ dày", "Tuyến nước bọt", "Tuyến mồ hôi", "Tuyến kẽ tinh hoàn"],
+            correct: 2,
+            desc: "Tuyến mồ hôi là tuyến ống đơn cong (cuộn lại)."
+        },
+        // 5. Tế bào đặc biệt & Tái tạo (Câu 46-50)
+        {
+            q: "Tế bào cơ-biểu mô (Myoepithelial cells) có đặc điểm gì và vai trò gì?",
+            a: ["Nằm trong lòng ống, có vi nhung mao, tiết chất nhầy", "Nằm quanh nang tuyến, có tơ cơ (actin/myosin), co rút để đẩy sản phẩm", "Là tế bào thần kinh, giúp nhận cảm giác", "Là tế bào gốc, giúp tái tạo tuyến"],
+            correct: 1,
+            desc: "Tế bào cơ-biểu mô có nguồn gốc biểu mô nhưng chứa tơ cơ, nằm ở cực đáy nang tuyến (tuyến sữa, nước bọt) và co rút để đẩy sản phẩm chế tiết ra ngoài."
+        },
+        {
+            q: "Sự tái tạo và đổi mới của biểu mô ruột non diễn ra như thế nào?",
+            a: ["Tế bào bề mặt phân chia liên tục", "Tế bào nguồn ở tuyến Lieberkuhn phân chia và di chuyển lên ngọn nhung mao", "Tái tạo từ mô liên kết dưới màng đáy", "Tái tạo rất chậm, không đáng kể"],
+            correct: 1,
+            desc: "Tế bào nguồn (stem cells) nằm ở đáy tuyến Lieberkuhn phân chia, biệt hóa, và đẩy dần lên ngọn nhung mao, sau đó bong ra."
+        },
+        {
+            q: "Quá trình 'Dị sản' (Metaplasia) của biểu mô là gì?",
+            a: ["Biểu mô thoái hóa và chết đi", "Biểu mô chuyển từ loại này sang loại khác (ví dụ: trụ thành lát tầng) do thích nghi với stress", "Biểu mô tăng sinh vô kiểm soát (ung thư)", "Biểu mô trở về trạng thái chưa biệt hóa"],
+            correct: 1,
+            desc: "Dị sản là sự thay đổi loại biểu mô biệt hóa thành một loại khác thường là để thích nghi với môi trường mới (ví dụ: ở người hút thuốc, biểu mô trụ giả tầng ở khí quản chuyển thành lát tầng)."
+        },
+        {
+            q: "Hiện tượng nào sau đây diễn ra ở các tế bào biểu mô ở mép vết thương da để hàn gắn vết thương?",
+            a: ["Chuyển thành tế bào cơ-biểu mô", "Tăng cường gián phân và di chuyển bò vào che phủ vết thương", "Tăng sừng hóa", "Giảm phân chia và thoái hóa"],
+            correct: 1,
+            desc: "Tế bào biểu mô ở mép vết thương tăng cường gián phân và di chuyển (bò) vào khoảng trống để che phủ vết thương, đây là bước đầu tiên trong quá trình lành vết thương."
+        },
+        {
+            q: "Tế bào gốc (stem cells) của biểu bì da nằm ở lớp nào?",
+            a: ["Lớp gai", "Lớp sừng", "Lớp đáy", "Lớp bóng"],
+            correct: 2,
+            desc: "Tế bào gốc sinh sản nằm ở lớp đáy (stratum basale) của biểu bì da, chịu trách nhiệm cho sự tái tạo và đổi mới da liên tục."
+        }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    const userAnswers = new Array(quizData.length).fill(null);
+    let isSubmitted = false;
+
+    // DOM Elements
+    const quizContainer = document.getElementById('questions-container');
+    const navGrid = document.getElementById('nav-grid');
+    const scoreText = document.getElementById('score-text');
+    const scoreBar = document.getElementById('score-bar');
+    const scoreMessage = document.getElementById('score-message');
+    const resultArea = document.getElementById('result-area');
+    const submitBtn = document.getElementById('submit-btn');
+    const resetBtn = document.getElementById('reset-btn');
+
+    // Initialize
+    function init() {
+        renderQuestions();
+        renderNav();
+    }
+
+    function renderQuestions() {
+        quizContainer.innerHTML = quizData.map((item, index) => `
+            <div class="question-item" id="q-${index}">
+                <div class="q-text">Câu ${index + 1}: ${item.q}</div>
+                <div class="options-grid">
+                    ${item.a.map((opt, i) => `
+                        <div class="option-btn" onclick="selectOption(${index}, ${i})" id="opt-${index}-${i}">
+                            <div class="letter">${String.fromCharCode(65 + i)}</div>
+                            <div>${opt}</div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function renderNav() {
+        navGrid.innerHTML = quizData.map((_, index) => `
+            <a href="#q-${index}" class="nav-item" id="nav-${index}">
+                ${index + 1}
+            </a>
+        `).join('');
+    }
+
+    // Logic
+    window.selectOption = (qIndex, oIndex) => {
+        if (isSubmitted) return;
+        
+        userAnswers[qIndex] = oIndex;
+        
+        // Update UI
+        document.querySelectorAll(`#q-${qIndex} .option-btn`).forEach(btn => btn.classList.remove('selected'));
+        document.getElementById(`opt-${qIndex}-${oIndex}`).classList.add('selected');
+        
+        // Update Nav
+        document.getElementById(`nav-${qIndex}`).classList.add('answered');
+    };
+
+    window.submitQuiz = () => {
+        const answeredCount = userAnswers.filter(a => a !== null).length;
+        if (answeredCount < quizData.length) {
+            if (!confirm(`Bạn mới trả lời ${answeredCount}/${quizData.length} câu. Bạn có chắc chắn muốn nộp bài?`)) {
+                return;
+            }
+        } else {
+            if (!confirm('Bạn có chắc chắn muốn nộp bài và xem kết quả?')) return;
+        }
+        
+        isSubmitted = true;
+        score = 0;
+        
+        // Check answers
+        userAnswers.forEach((ans, index) => {
+            const correct = quizData[index].correct;
+            const navItem = document.getElementById(`nav-${index}`);
+            const qItem = document.getElementById(`q-${index}`);
+
+            // Create and append explanation
+            const exp = document.createElement('div');
+            exp.className = 'explanation';
+            exp.id = `exp-${index}`;
+            exp.innerHTML = `<strong>Giải thích:</strong> ${quizData[index].desc}`;
+            
+            const toggleBtn = document.createElement('button');
+            toggleBtn.className = 'toggle-exp-btn';
+            toggleBtn.innerHTML = '<i class="far fa-lightbulb"></i> Xem giải thích';
+            toggleBtn.onclick = () => {
+                const isHidden = exp.style.display === 'none' || exp.style.display === '';
+                exp.style.display = isHidden ? 'block' : 'none';
+                toggleBtn.innerHTML = isHidden ? '<i class="fas fa-eye-slash"></i> Ẩn giải thích' : '<i class="far fa-lightbulb"></i> Xem giải thích';
+            };
+            qItem.appendChild(toggleBtn);
+            qItem.appendChild(exp);
+
+
+            // Highlight options
+            const options = document.querySelectorAll(`#q-${index} .option-btn`);
+            
+            options[correct].classList.add('correct');
+            
+            if (ans === correct) {
+                score++;
+                navItem.classList.add('correct');
+                navItem.classList.remove('answered');
+            } else {
+                navItem.classList.add('incorrect');
+                navItem.classList.remove('answered');
+                if (ans !== null) {
+                    options[ans].classList.add('incorrect');
+                }
+            }
+            
+            // Disable clicks
+            options.forEach(btn => btn.classList.add('disabled'));
+        });
+
+        // Show Results
+        const percent = (score / quizData.length) * 100;
+        scoreText.textContent = `${score}/${quizData.length}`;
+        scoreBar.style.width = `${percent}%`;
+        
+        if (percent === 100) scoreMessage.textContent = "Tuyệt vời! Bạn đã hoàn thành xuất sắc bài kiểm tra! 🎉";
+        else if (percent >= 80) scoreMessage.textContent = "Xuất sắc! Bạn nắm rất vững kiến thức mô học biểu mô. 💪";
+        else if (percent >= 60) scoreMessage.textContent = "Khá tốt! Hãy ôn lại các câu sai để cải thiện điểm số. 👍";
+        else scoreMessage.textContent = "Cần cố gắng hơn! Hãy đọc kỹ lại tài liệu và xem phần giải thích nhé. 🤓";
+
+        resultArea.style.display = 'block';
+        submitBtn.style.display = 'none';
+        resetBtn.style.display = 'block';
+        
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.resetQuiz = () => {
+        if (!confirm('Làm lại bài thi sẽ xóa hết kết quả cũ và tất cả câu trả lời của bạn?')) return;
+        isSubmitted = false;
+        userAnswers.fill(null);
+        score = 0;
+        
+        // Reset UI
+        renderQuestions();
+        renderNav();
+        resultArea.style.display = 'none';
+        submitBtn.style.display = 'block';
+        resetBtn.style.display = 'none';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    // Start
+    init();
+</script>
+
+</body>
+</html>
